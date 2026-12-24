@@ -7,8 +7,8 @@ from pathlib import Path
 import yaml
 
 DEFAULTS = {'overview_file': '文献精读总览.md', 'language': 'zh-CN', 'presentation_minutes': 20,
-            'reference_root': 'references/database', 'reference_examples': 3,
-            'word_export': {'enabled': False, 'presenter': '', 'timezone': 'Asia/Shanghai'},
+            'reference_root': 'references/database', 'reference_examples': 1,
+            'word_export': {'enabled': False, 'presenter': '', 'custom_name': '', 'timezone': 'Asia/Shanghai'},
             'pdf_adapter': 'mineru', 'max_repair_rounds': 2,
             'knowledge': {'raw_mode': 'copy', 'chunk_chars': 1600, 'chunk_overlap_chars': 160},
             'tags': {'root': '文献精读', 'domain_vocabulary': []}}
@@ -69,7 +69,7 @@ def load_config(path: Path | None = None, archive: Path | None = None) -> dict:
         raise ValueError('max_repair_rounds 必须为 1 或 2')
     k = result['knowledge']
     word = result['word_export']
-    if type(word['enabled']) is not bool or any(not isinstance(word[k], str) for k in ('presenter', 'timezone')):
+    if type(word['enabled']) is not bool or any(not isinstance(word[k], str) for k in ('presenter', 'custom_name', 'timezone')):
         raise ValueError('word_export 需要布尔 enabled 及文本 presenter、timezone')
     if k['raw_mode'] not in ('copy', 'reference'):
         raise ValueError('knowledge.raw_mode 必须为 copy 或 reference')

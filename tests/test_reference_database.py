@@ -106,7 +106,7 @@ class ReferenceDatabaseTests(unittest.TestCase):
     def test_scholar_ids_hidden_but_auditable(self):
         report = self.archive / REQUIRED[-1]
         with report.open('a', encoding='utf-8') as stream:
-            stream.write('\n## 通讯作者简介\n\nProfessor A graduated from University B.\n\nThe laboratory studies infection.\n')
+            stream.write('\n## 通讯作者简介\n\nProfessor A graduated from University B.\n\nThe laboratory studies infection. Paper title 10.1234/example https://example.org/project.\n')
         hidden = self.archive / '.paper-workflow/facts.json'
         facts = json.loads(hidden.read_text(encoding='utf-8'))
         facts['external'] = [{'name': 'Professor A', 'email': 'a@example.org', 'orcid': '0000-0001-0002-0003'}]

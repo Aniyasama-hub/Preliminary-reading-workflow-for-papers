@@ -14,6 +14,8 @@ CREDENTIALS = {'.env', 'mineru.json', 'mineru.dpapi', 'vault-config.local.yaml'}
 
 def scan_bytes(data: bytes, label: str, findings: list, depth: int = 0) -> None:
     name = Path(label.split('!')[-1]).name
+    if name == 'session-summary.md':
+        findings.append({'path': label, 'issue': 'private_session_summary'})
     if name in CREDENTIALS or name.startswith('.env.'):
         findings.append({'path': label, 'issue': 'credential_file'})
     values = set(JWT.findall(data)) | set(ASSIGN.findall(data))

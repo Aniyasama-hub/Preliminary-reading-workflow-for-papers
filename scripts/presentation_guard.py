@@ -14,7 +14,7 @@ PAGE = re.compile(
     r'|\d+(?:\s*[-–—至]\s*\d+)?\s*页'
     r'|\b(?:page|pages)\s*[:=]\s*(?:\d+|null)|[#?&]page=\d+', re.I)
 NAV = re.compile(r'快速导航|快捷导航|阅读导航|返回(?:顶部|目录)|跳转(?:至|到)|\b(?:table\s+of\s+contents|quick\s+navigation|back\s+to\s+top)\b|^\s*(?:#{1,6}\s*)?目录\s*$', re.I | re.M)
-LOCATOR = re.compile(r'<!--\s*id:|\b(?:S-)?P-(?:[A-Za-z0-9]+-)+\d+\b|\[[^\]\n]+\]\(#[^)]+\)|\[\[[^\]\n]*#[^\]\n]+\]\]', re.I)
+LOCATOR = re.compile(r'<!--\s*id:|\b(?:S-)?P-(?:[A-Za-z0-9]+-)*\d+\b|\[[^\]\n]+\]\(#[^)]+\)|\[\[[^\]\n]*#[^\]\n]+\]\]', re.I)
 FIELDS = re.compile(r'\b(?:PAGE|NUMPAGES|SECTIONPAGES|PAGEREF|TOC|GOTOBUTTON)\b', re.I)
 
 def text_issues(text: str) -> list[str]:
@@ -60,3 +60,13 @@ def require_clean_markdown(text: str) -> None:
     issues = markdown_issues(text)
     if issues:
         raise ValueError('05 组会正文：' + '；'.join(issues) + '；将定位留在隐藏证据层后重新生成')
+
+
+def valid_word_name(name: str) -> bool:
+    """Validate a portable, single-component Word filename."""
+    if not name.lower().endswith('.docx') or not name[:-5].strip(' .'):
+        return False
+    if any(ord(c) < 32 or c in '<>:"/\\|?*' for c in name):
+        return False
+    stem = name.split('.')[0].rstrip(' ').upper()
+    return stem not in {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}

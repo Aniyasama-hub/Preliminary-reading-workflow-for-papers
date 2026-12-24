@@ -25,7 +25,7 @@ class DeliveryTests(unittest.TestCase):
             rows.append({'path':name,'role':'supplement' if si else 'main','sha256':sha(p),'original_sha256':sha(p),'converted':si,'conversion_review':'pass' if si else 'not_required'})
         self.prep={'metadata':metadata,'mode':'completed','files':rows}
         write(hidden/'input-preparation.json',self.prep)
-        word=self.archive/'20261030-文献导读-测试者.docx'
+        word=self.archive/'专题分享.docx'
         with zipfile.ZipFile(word,'w') as z:
             z.writestr('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>文献导读正文</w:t></w:r></w:p></w:body></w:document>')
         write(hidden/'word-export.json',{'path':str(word),'output_sha256':sha(word)})
@@ -36,7 +36,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(result['files']),8)
         for p in self.pdfs:self.assertEqual((self.out/p.name).read_bytes(),p.read_bytes())
         self.assertEqual(len(list(self.out.glob('*.md'))),5)
-        self.assertEqual(len(list(self.out.glob('*.docx'))),1)
+        self.assertEqual([p.name for p in self.out.glob('*.docx')],['专题分享.docx'])
     def test_missing_supplement_blocks_partial_delivery(self):
         self.pdfs[1].unlink()
         with self.assertRaises(ValueError):collect(self.archive,self.out)

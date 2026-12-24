@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 import yaml
 from workflow_config import load_config
-from presentation_guard import markdown_issues, docx_issues
+from presentation_guard import markdown_issues, docx_issues, valid_word_name
 
 REQUIRED = ['01.英文原文.md', '02.论文图片简析.md', '03.摘要.md', '04.术语表.md', '05.文献轮讲归档.md']
 ANCHOR = re.compile(r'<!--\s*id:([\w.-]+)\s+page:([^\s>]+)(?:\s+figs:([^>]+))?\s*-->')
@@ -19,16 +19,20 @@ PKEYS = {'title', 'paperTitle', 'authors', 'correspondingAuthors', 'year', 'jour
 PUBLIC_AUTHOR_ID = re.compile(
     r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
     r'|\b(?:ORCID|ResearcherID|Scopus\s*(?:Author\s*)?ID)\b'
-    r'|作者\s*ID|项目编号|基金编号|\bPMID\s*[:：]?\s*\d+'
-    r'|\b10\.\d{4,9}/\S+|\b\d{4}-\d{4}-\d{4}-[\dXx]{4}\b', re.I)
+    r'|作者\s*ID|项目编号|基金编号|\bPMID\b'
+    r'|\b\d{4}-\d{4}-\d{4}-[\dXx]{4}\b', re.I)
 
 def author_sections(body):
     headings = list(re.finditer(r'^(#{1,6})\s+(.+?)\s*$', body, re.M))
     for index, heading in enumerate(headings):
-        if not re.search(r'通讯作者|作者简介|学者简介|团队简介', heading[2]):
+        if not re.search(r'通讯作者|作者简介|学者简介|团队简介|corresponding authors?|author (?:profile|biograph)', heading[2], re.I):
             continue
         end = next((later.start() for later in headings[index + 1:] if len(later[1]) <= len(heading[1])), len(body))
         yield body[heading.end():end]
+    # The normal 05 format uses continuous paragraphs without subheadings.
+    for paragraph in re.split(r'\n\s*\n', body):
+        if re.search(r'通讯作者|通信作者|corresponding author', paragraph, re.I):
+            yield paragraph
 
 def read(path):
     return path.read_text(encoding='utf-8-sig')
@@ -174,6 +178,8 @@ def validate(root: Path, config: dict, overview: Path | None = None) -> dict:
     for issue in markdown_issues(contents.get(REQUIRED[-1], '')):
         error('05 组会正文：' + issue)
     for section in author_sections(contents.get(REQUIRED[-1], '')):
+        if re.search(r'经检索官网|交叉核验|来源见官网|为避免歧义|after checking the official|cross[- ]verif|to avoid ambiguity', section, re.I):
+            warnings.append('05 通讯作者介绍含核验过程冗余套话，请精简')
         if PUBLIC_AUTHOR_ID.search(section):
             error('05 通讯作者介绍含邮箱或身份编号；请将核验信息移入隐藏记录')
     metadata = None
@@ -191,15 +197,15 @@ def validate(root: Path, config: dict, overview: Path | None = None) -> dict:
         target = Path(str(receipt.get('path') or ''))
         target = target if target.is_absolute() else root / target
         target = target.resolve()
-        if not target.is_relative_to(root) or target.suffix.lower() != '.docx' or not target.is_file():
+        if target.parent != root or not target.is_file():
             error('Word 导出文件不存在或超出论文目录')
         else:
             for issue in docx_issues(target):
                 error('Word 组会正文：' + issue)
             if hashlib.sha256(target.read_bytes()).hexdigest() != receipt.get('output_sha256'):
                 error('Word 文件已变化，需要重新审计')
-            if not re.fullmatch(r'\d{8}-文献导读-.+\.docx', target.name):
-                error('Word 文件名未采用日期与汇报人格式')
+            if not valid_word_name(target.name) or receipt.get('filename', target.name) != target.name:
+                error('Word 自定义文件名无效或与导出记录不一致')
         source = (root / str(receipt.get('source_file') or '')).resolve()
         if not source.is_relative_to(root) or not source.is_file():
             error('Word 源 Markdown 不存在或超出论文目录')

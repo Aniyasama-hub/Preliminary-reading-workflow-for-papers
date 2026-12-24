@@ -10,7 +10,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from presentation_guard import markdown_issues,docx_issues
 from export_reading_doc import build,inspect_source
 from test_workflow import make_archive,REQUIRED
-from validate_archive import validate
+from validate_archive import validate, PUBLIC_AUTHOR_ID
+from export_reading_doc import PRIVATE
 
 W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 
@@ -29,6 +30,13 @@ class PresentationTests(unittest.TestCase):
     def test_science_numbers_and_evidence_remain_allowed(self):
         text='Fig. 3c、图 4 和 Table S2 显示，p = 0.04，p 0.04，p53、p21 与 P7 模型，n = 5，剂量 2.5 mg/kg，14 天后测量，结果增加 21.1%。[E001]'
         self.assertEqual(markdown_issues(text),[])
+    def test_author_identifiers_and_public_links(self):
+        for guard in (PUBLIC_AUTHOR_ID, PRIVATE):
+            self.assertFalse(guard.search('Paper 10.1234/example https://example.org/project https://example.org/book'))
+            for text in ('ORCID', 'ResearcherID', 'Scopus Author ID', 'PMID 123', 'a@example.org', '项目编号', '基金编号'):
+                with self.subTest(text=text):
+                    self.assertTrue(guard.search(text))
+
     def test_docx_checks_body_header_footer_and_fields(self):
         cases=[('<w:p><w:r><w:t>第3页</w:t></w:r></w:p>','document.xml'),('<w:p><w:r><w:t>7</w:t></w:r></w:p>','footer1.xml'),('<w:p><w:fldSimple w:instr="PAGE"/></w:p>','header1.xml'),('<w:p><w:r><w:instrText> PA</w:instrText></w:r><w:r><w:instrText>GEREF target </w:instrText></w:r></w:p>','document.xml'),('<w:p><w:hyperlink w:anchor="results"><w:r><w:t>跳转</w:t></w:r></w:hyperlink></w:p>','document.xml'),('<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr></w:p>','document.xml')]
         for content,part in cases:
@@ -43,5 +51,16 @@ class PresentationTests(unittest.TestCase):
             self.assertEqual(validate(root,{})['errors'],[])
             with (root/REQUIRED[-1]).open('a',encoding='utf-8') as stream:stream.write('\n\n结果见第 7 页。')
             self.assertTrue(any('页码' in error for error in validate(root,{})['errors']))
+
+    def test_author_verification_boilerplate_warns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'archive'
+            make_archive(root)
+            with (root / REQUIRED[-1]).open('a', encoding='utf-8') as stream:
+                stream.write('\n\n通讯作者经检索官网、交叉核验，为避免歧义，来源见官网。')
+            result = validate(root, {})
+            self.assertEqual(result['errors'], [])
+            self.assertTrue(any('冗余套话' in warning for warning in result['warnings']))
+            self.assertTrue(markdown_issues('P-003'))
 
 if __name__=='__main__':unittest.main()

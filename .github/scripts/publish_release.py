@@ -1,4 +1,4 @@
-"""Publish the verified v5.4.3 package with the workflow's temporary token."""
+"""Publish the verified v5.4.4 package with the workflow's temporary token."""
 from pathlib import Path
 import hashlib
 import json
@@ -8,9 +8,9 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = '5.4.3'
+VERSION = '5.4.4'
 REPO = 'Aniyasama-hub/-Preliminary-reading-workflow-for-papers'
-TITLE = 'v5.4.3 · 写作语言细调优化与 MinerU 调用检测'
+TITLE = 'v5.4.4 · MinerU 断点恢复、原文转换与双语规范'
 
 def request(method, path, *, payload=None, data=None, content_type='application/json'):
     url = path if path.startswith('https://uploads.github.com/') else 'https://api.github.com/repos/' + REPO + path

@@ -7,8 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import uuid
-import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,14 +48,13 @@ def make_archive(root):
 
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
-        self.base = HERE.parent.parent / '.paper-workflow-test-runs' / uuid.uuid4().hex
-        self.base.mkdir(parents=True)
+        self.temp = tempfile.TemporaryDirectory(prefix='paper-workflow-test-')
+        self.base = Path(self.temp.name)
         self.root = self.base/'archive'
         self.facts,self.evidence = make_archive(self.root)
         self.config = {'vault_root': str(self.base)}
     def tearDown(self):
-        assert self.base.resolve().is_relative_to((HERE.parent.parent / '.paper-workflow-test-runs').resolve())
-        shutil.rmtree(self.base)
+        self.temp.cleanup()
     def check_archive(self): return validate(self.root,self.config)
     def test_valid_markdown_without_pdf_pages(self):
         result=self.check_archive(); self.assertEqual(result['errors'],[]); self.assertTrue(result['warnings'])

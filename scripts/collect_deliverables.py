@@ -9,7 +9,7 @@ import shutil
 from rename_inputs import build_name
 from validate_archive import REQUIRED, validate
 from workflow_config import load_config
-from presentation_guard import require_clean_markdown, docx_issues
+from presentation_guard import require_clean_markdown, docx_issues, valid_word_name
 
 def io_path(path: Path) -> Path:
     value = str(path.resolve())
@@ -60,7 +60,7 @@ def delivery_files(archive: Path) -> list[Path]:
     if not word_path.is_absolute():
         word_path = archive / word_path
     word_path = word_path.resolve()
-    if word_path.parent != archive or word_path.suffix.lower() != '.docx':
+    if word_path.parent != archive or not valid_word_name(word_path.name) or word.get('filename', word_path.name) != word_path.name:
         raise ValueError('Word 文件未放在交付根目录')
     if not io_path(word_path).is_file() or digest(word_path) != word.get('output_sha256'):
         raise ValueError('交付缺少 Word 或内容哈希不符')

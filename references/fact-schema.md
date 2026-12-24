@@ -1,5 +1,7 @@
 # 事实与证据
 
+事实与证据来源遵循 [ingestion.md](ingestion.md)。
+
 `.paper-workflow/facts.json` 使用 `schema_version: "5.1"`，包含以下字段：
 
 - `paper`：中英文题目、DOI、期刊、发表日期、论文类型、作者、通讯作者、机构、基金。
@@ -12,7 +14,7 @@
 
 `evidence.json` 为数组。每项包含 `id`（E001 起）、`claim_ids`、`paragraph_ids`、`pages`、`source_file`、`figures`、`tables`、`quote`、`numbers`、`source_kind` 和 `confidence`；外部证据增加 `external_source_id`。列表允许为空，但每条证据必须有原文段落或可核验外部来源。
 
-`source_kind` 使用：`reported_fact`（本文报告）、`author_interpretation`（作者解释）、`external_context`（外部语境）、`workflow_analysis`（局限与批判中的分析）、`unverified_lead`（待核验线索）。未核验线索不得支撑正式结论；每个核心主张至少关联一条本文证据。不同实验分别编号。
+`source_kind` 使用：`reported_fact`（本文报告）、`author_interpretation`（作者解释）、`external_context`（外部语境）、`workflow_analysis`（局限与批判中的分析）、`unverified_lead`（待核验线索）。正式结论使用已核验的证据；每个核心主张至少关联一条本文证据。不同实验分别编号。
 
 关键数值保留组别、单位、时间、样本量及统计语境。短引文只保留定位和消除歧义需要的片段。
 

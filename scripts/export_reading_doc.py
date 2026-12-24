@@ -10,7 +10,7 @@ import re
 import zipfile
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from presentation_guard import require_clean_markdown, docx_issues
+from presentation_guard import require_clean_markdown, docx_issues, valid_word_name
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 XML = '{http://www.w3.org/XML/1998/namespace}'
@@ -19,7 +19,7 @@ ET.register_namespace('w', W[1:-1])
 SKILL = Path(__file__).resolve().parents[1]
 FIXED = SKILL / 'references/fixed'
 SECTION_KEYS = ['scientific_question', 'design', 'innovation', 'evidence', 'reflection', 'authors']
-PRIVATE = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b(?:ORCID|ResearcherID|PMID)\b|\b10\.\d{4,9}/\S+|\b\d{4}-\d{4}-\d{4}-[\dXx]{4}\b|作者\s*ID|项目编号|基金编号', re.I)
+PRIVATE = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b(?:ORCID|ResearcherID|Scopus\s*(?:Author\s*)?ID|PMID)\b|\b\d{4}-\d{4}-\d{4}-[\dXx]{4}\b|作者\s*ID|项目编号|基金编号', re.I)
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -87,6 +87,38 @@ def validate_plan(plan: dict, snapshot: dict) -> dict[str, list[str]]:
             raise ValueError('同一栏目内必须保留源段落顺序')
     return sections
 
+SECTION_TERMS = {
+    'scientific_question': r'科学问题|研究问题|知识缺口|背景|尚不清楚|research question|knowledge gap|background|hypothesis',
+    'design': r'设计思路|实验设计|研究设计|分组|对照|方法|模型|study design|experimental design|methods|cohort|control group',
+    'innovation': r'创新点|创新|首次|新颖|增量|novelty|innovation|novel|first demonstration',
+    'evidence': r'关键数据|结果|证据|图[\s\d]|显著|增加|降低|findings|results|evidence|figure|increased|decreased',
+    'reflection': r'总结|反思|局限|启发|不足|未来|summary|conclusion|limitation|reflection|future',
+    'authors': r'通讯作者|通信作者|作者简介|实验室|corresponding author|author profile|laboratory|biography',
+}
+
+
+def auto_plan(snapshot: dict) -> dict:
+    """Assign complete paragraphs by topical cues, with adjacent context for continuations."""
+    sections = {key: [] for key in SECTION_KEYS}
+    previous = None
+    for paragraph in snapshot['paragraphs']:
+        content = paragraph['text']
+        scores = {}
+        for key, pattern in SECTION_TERMS.items():
+            matches = list(re.finditer(pattern, content, re.I))
+            scores[key] = len(matches) + (4 if matches and matches[0].start() < 24 else 0)
+        best = max(scores, key=scores.get)
+        if scores[best]:
+            previous = best
+        sections[previous or 'scientific_question'].append(paragraph['id'])
+    missing = [key for key, ids in sections.items() if not ids]
+    if missing:
+        raise ValueError('自动分配缺少栏目：' + ', '.join(missing) + '；请补全归档或使用 --plan')
+    plan = {'source_sha256': snapshot['source_sha256'], 'sections': sections}
+    validate_plan(plan, snapshot)
+    return plan
+
+
 def replace_paragraph(prototype, value: str):
     p = copy.deepcopy(prototype)
     pp = p.find(W+'pPr')
@@ -105,11 +137,11 @@ def build(source: Path, plan: dict, metadata: dict, settings: dict, output_dir: 
           *, date: str | None = None, overwrite: bool = False) -> dict:
     title_zh = str(metadata.get('title') or '').strip()
     title_en = str(metadata.get('paperTitle') or '').strip()
-    presenter = str(settings.get('presenter') or '').strip()
-    if not title_zh or not title_en or not presenter:
-        raise ValueError('生成前补全论文中英文标题及汇报人 word_export.presenter')
-    if any(c in presenter for c in '<>:"/\\|?*') or presenter in ['.', '..']:
-        raise ValueError('汇报人姓名含文件名非法字符')
+    custom_name = str(settings.get('custom_name') or '').strip()
+    if not title_zh or not title_en or not custom_name:
+        raise ValueError('生成前补全论文中英文标题及自定义分享名称 word_export.custom_name 或 --name')
+    if not valid_word_name(custom_name if custom_name.lower().endswith('.docx') else custom_name + '.docx'):
+        raise ValueError('自定义分享名称含非法文件名字符')
     snapshot = inspect_source(source, title_en)
     assignments = validate_plan(plan, snapshot)
     by_id = {p['id']: p['text'] for p in snapshot['paragraphs']}
@@ -120,7 +152,8 @@ def build(source: Path, plan: dict, metadata: dict, settings: dict, output_dir: 
         raise ValueError('日期必须为 YYYYMMDD')
     datetime.strptime(stamp, '%Y%m%d')
     output_dir = output_dir.resolve()
-    destination = output_dir / f'{stamp}-文献导读-{presenter}.docx'
+    filename = custom_name if custom_name.lower().endswith('.docx') else f'{stamp}-文献导读-{custom_name}.docx'
+    destination = output_dir / filename
     if destination.exists() and not overwrite:
         raise ValueError('Word 文件已存在；核对后使用 --overwrite，不覆盖人工修订')
     template = FIXED / 'reading-template.docx'
@@ -155,7 +188,7 @@ def build(source: Path, plan: dict, metadata: dict, settings: dict, output_dir: 
     return {'path': str(destination), 'source_file': source.name, 'source_sha256': snapshot['source_sha256'],
             'template_sha256': sha(template.read_bytes()), 'output_sha256': sha(destination.read_bytes()),
             'paragraph_count': len(by_id), 'section_count': len(profile['sections']),
-            'date': stamp, 'timezone': settings.get('timezone', 'Asia/Shanghai'),
+            'filename': filename, 'date': stamp, 'timezone': settings.get('timezone', 'Asia/Shanghai'),
             'checks': {'paragraph_coverage': 'pass', 'template_style': 'pass', 'visual_audit': 'pending'}}
 
 def main():
@@ -164,12 +197,17 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive',type=Path)
     parser.add_argument('--config',type=Path)
-    parser.add_argument('--plan',type=Path)
+    plans = parser.add_mutually_exclusive_group()
+    plans.add_argument('--plan',type=Path)
+    plans.add_argument('--auto-plan',action='store_true')
+    parser.add_argument('--name',help='自定义分享名称或 .docx 文件名')
     parser.add_argument('--inspect',action='store_true')
     parser.add_argument('--overwrite',action='store_true')
     args=parser.parse_args()
     try:
         cfg=load_config(args.config,args.archive); settings=cfg.get('word_export',{})
+        if args.name is not None:
+            settings['custom_name'] = args.name
         source=source_file(args.archive)
         raw=source.read_text(encoding='utf-8-sig'); front=re.match(r'\A---\s*\n(.*?)\n---\s*(?:\n|$)',raw,re.S)
         metadata=yaml.safe_load(front[1]) if front else None
@@ -177,6 +215,10 @@ def main():
         if args.inspect:
             print(json.dumps(inspect_source(source,metadata.get('paperTitle','')),ensure_ascii=False,indent=2));return 0
         plan=args.plan or args.archive/'.paper-workflow/word-plan.json'
+        if args.auto_plan:
+            allocation = auto_plan(inspect_source(source, metadata.get('paperTitle', '')))
+            plan.parent.mkdir(parents=True, exist_ok=True)
+            plan.write_text(json.dumps(allocation, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         result=build(source,json.loads(plan.read_text(encoding='utf-8-sig')),metadata,settings,args.archive,overwrite=args.overwrite)
         receipt=args.archive/'.paper-workflow/word-export.json';receipt.parent.mkdir(parents=True,exist_ok=True)
         receipt.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

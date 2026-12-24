@@ -11,7 +11,7 @@ from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from mineru_api import Client, MinerUError, classify, jwt_expiry, normalize_token, read_credentials, main, dpapi
+from mineru_api import Client, MinerUError, classify, jwt_expiry, normalize_token, read_credentials, main, dpapi, extract, resume
 from scan_release import scan
 from workflow_config import load_config
 
@@ -84,6 +84,99 @@ class MinerUTests(unittest.TestCase):
             path.write_text('mineru:\n  api_key: '+secret,encoding='utf-8')
             with self.assertRaises(ValueError) as context:load_config(path)
             self.assertNotIn(secret,str(context.exception))
+    def test_cli_error_details_are_redacted(self):
+        secret = 'synthetic-private-value'
+        response = (401, {'code': -500, 'msgCode': 'A0202',
+                          'msg': 'Invalid ' + secret + ' https://example.org/?signature=hidden'})
+        with patch.dict(os.environ, {'MINERU_API_KEY': secret}), patch('mineru_api.Client', return_value=Client(secret, send=lambda r: response)), patch.object(sys, 'argv', ['mineru_api.py', 'check']), patch('sys.stdout', new_callable=io.StringIO) as output:
+            self.assertEqual(main(), 1)
+            result = json.loads(output.getvalue())
+            self.assertEqual((result['http_status'], result['code'], result['msgCode']), (401, -500, 'A0202'))
+            self.assertIn('Invalid', result['api_message'])
+            self.assertNotIn(secret, output.getvalue())
+            self.assertNotIn('signature', output.getvalue())
+
+    def test_extract_upload_poll_download(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'paper.docx'
+            source.write_bytes(b'fixture')
+            replies = iter([
+                ready(None),
+                (200, {'code': 0, 'data': {'extract_result': [{'data_id': 'file-1', 'state': 'running'}]}}),
+                (200, {'code': 0, 'data': {'extract_result': [{'data_id': 'file-1', 'state': 'done', 'full_zip_url': 'https://example.org/result'}]}})
+            ])
+            client = Client('synthetic', send=lambda request: next(replies))
+            def transfer(url, method, source=None, destination=None):
+                if method == 'PUT':
+                    self.assertEqual(source.read(), b'fixture')
+                else:
+                    with zipfile.ZipFile(destination, 'w') as archive:
+                        archive.writestr('full.md', 'Parsed text')
+                        archive.writestr('layout.json', '{}')
+            with patch('mineru_api.signed_transfer', side_effect=transfer) as call, patch('mineru_api.time.sleep'):
+                result = extract(client, [source], root / 'out')
+            self.assertEqual(call.call_count, 2)
+            self.assertEqual(Path(result['files'][0]['markdown'][0]).read_text(), 'Parsed text')
+            self.assertEqual(len(result['files'][0]['artifacts']), 2)
+            self.assertNotIn('example.org', json.dumps(result))
+
+    def test_extract_task_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'paper.pdf'
+            source.write_bytes(b'fixture')
+            replies = iter([ready(None), (200, {'code': 0, 'data': {'extract_result': [
+                {'data_id': 'file-1', 'state': 'failed', 'err_msg': 'Unsupported', 'err_code': -60002}]}})])
+            with patch('mineru_api.signed_transfer'), self.assertRaises(MinerUError) as error:
+                extract(Client('synthetic', send=lambda request: next(replies)), [source], source.parent)
+            self.assertEqual(error.exception.state, 'parse_failed')
+            self.assertEqual(error.exception.details['err_code'], -60002)
+            self.assertEqual(error.exception.details['api_message'], 'Unsupported')
+
+    def test_extract_parameters_and_resume_after_interruption(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'paper.pdf'
+            source.write_bytes(b'fixture')
+            calls = []
+            def interrupted(request):
+                calls.append(request)
+                if request.method == 'POST':
+                    return ready(request)
+                raise MinerUError('unconfirmed')
+            with patch('mineru_api.signed_transfer'), self.assertRaises(MinerUError) as error:
+                extract(Client('synthetic', send=interrupted), [source], root,
+                        model_version='pipeline', enable_formula=False, enable_table=True, language='en')
+            payload = json.loads(calls[0].data)
+            self.assertEqual((payload['model_version'], payload['enable_formula'],
+                              payload['enable_table'], payload['language']), ('pipeline', False, True, 'en'))
+            self.assertEqual(error.exception.details['batch_id'], 'fixture')
+            def finished(request):
+                self.assertEqual(request.method, 'GET')
+                return 200, {'code': 0, 'data': {'extract_result': [
+                    {'data_id': 'file-1', 'state': 'done', 'full_zip_url': 'https://example.org/result'}]}}
+            def download(url, method, source=None, destination=None):
+                self.assertEqual(method, 'GET')
+                with zipfile.ZipFile(destination, 'w') as archive:
+                    archive.writestr('full.md', 'Parsed')
+            with patch('mineru_api.signed_transfer', side_effect=download) as transfer:
+                result = resume(Client('synthetic', send=finished), 'fixture', root)
+            self.assertEqual(result['files'][0]['input'], str(source))
+            self.assertEqual(transfer.call_count, 1)
+
+            # A batch can also be recovered without a local allocation record.
+            with patch('mineru_api.signed_transfer', side_effect=download):
+                result = resume(Client('synthetic', send=finished), 'fixture', root / 'new')
+            self.assertEqual(result['state'], 'done')
+
+    def test_configure_stdin_saves_checked_credentials(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'credential'
+            with patch('mineru_api.credential_path', return_value=path), patch('mineru_api.Client', return_value=Client('synthetic', send=ready)), patch.object(sys, 'argv', ['mineru_api.py', 'configure', '--stdin']), patch('sys.stdin', io.StringIO('synthetic')), patch('sys.stdout', new_callable=io.StringIO) as output, patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(main(), 0)
+                self.assertEqual(read_credentials()[0], 'synthetic')
+                self.assertNotIn('synthetic', output.getvalue())
+
     def test_release_scan_catches_nested_token_without_echo(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);secret=token(1900000000)

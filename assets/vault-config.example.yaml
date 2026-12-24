@@ -1,7 +1,7 @@
 vault_root: "../paper-workflow-debug"
 overview_file: "文献精读总览.md"
 reference_root: "references/database"
-reference_examples: 3
+reference_examples: 1
 knowledge_root: "../paper-workflow-knowledge"
 language: "zh-CN"
 presentation_minutes: 20
@@ -9,7 +9,7 @@ pdf_adapter: "mineru"
 max_repair_rounds: 2
 word_export:
   enabled: true
-  presenter: ""
+  custom_name: ""
   timezone: "Asia/Shanghai"
 knowledge:
   raw_mode: "reference"
