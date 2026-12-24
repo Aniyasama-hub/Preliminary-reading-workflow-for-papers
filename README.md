@@ -1,6 +1,8 @@
 # Paper Workflow
 
-[English](README.en.md)
+<!-- readme-languages -->
+简体中文 · [English](README.en.md) · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
+<!-- /readme-languages -->
 
 将单篇本地论文整理为带证据定位的精读档案、固定版式的 Word 文献导读，以及规范命名的主文与附录 PDF。当前版本为 **v5.4.4**。
 

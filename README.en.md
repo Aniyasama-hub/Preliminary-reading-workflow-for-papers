@@ -1,6 +1,8 @@
 # Paper Workflow
 
-[中文](README.md)
+<!-- readme-languages -->
+[简体中文](README.md) · English · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
+<!-- /readme-languages -->
 
 Paper Workflow v5.4.4 converts a local paper into an evidence-linked reading archive, a fixed-layout Word guide, and consistently named main and supplementary PDFs.
 
