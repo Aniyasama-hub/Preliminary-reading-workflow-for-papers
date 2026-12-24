@@ -9,7 +9,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = '5.4.4'
-REPO = 'Aniyasama-hub/-Preliminary-reading-workflow-for-papers'
+REPO = 'Aniyasama-hub/Preliminary-reading-workflow-for-papers'
 TITLE = 'v5.4.4 · MinerU 断点恢复、原文转换与双语规范'
 
 def request(method, path, *, payload=None, data=None, content_type='application/json'):

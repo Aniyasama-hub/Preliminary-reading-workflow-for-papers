@@ -4,7 +4,7 @@
 
 Paper Workflow v5.4.4 converts a local paper into an evidence-linked reading archive, a fixed-layout Word guide, and consistently named main and supplementary PDFs.
 
-[Download the skill](https://github.com/Aniyasama-hub/-Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [Release notes](RELEASE_NOTES_v5.4.4.md)
+[Download the skill](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [Release notes](RELEASE_NOTES_v5.4.4.md)
 
 ## Deliverables
 

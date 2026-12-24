@@ -38,4 +38,4 @@ Word 使用内置固定模板：A4 页面、中文宋体、英文 Times New Roma
 
 ## 开始使用
 
-下载 [`paper-workflow-v5.4.2.zip`](https://github.com/Aniyasama-hub/-Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.2.zip)，解压后安装依赖，在 `vault-config.yaml` 填写本地输出目录和汇报人，再向助手提供主文及附录路径。安装步骤见 [README](README.md)。
+下载 [`paper-workflow-v5.4.2.zip`](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.2.zip)，解压后安装依赖，在 `vault-config.yaml` 填写本地输出目录和汇报人，再向助手提供主文及附录路径。安装步骤见 [README](README.md)。

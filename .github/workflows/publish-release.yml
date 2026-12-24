@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/publish-release.yml
+      - .github/scripts/publish_release.py
 
 permissions:
   contents: write

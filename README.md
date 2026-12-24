@@ -4,7 +4,7 @@
 
 将单篇本地论文整理为带证据定位的精读档案、固定版式的 Word 文献导读，以及规范命名的主文与附录 PDF。当前版本为 **v5.4.4**。
 
-[下载完整 Skill](https://github.com/Aniyasama-hub/-Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [新版介绍](RELEASE_NOTES_v5.4.4.md)
+[下载完整 Skill](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [新版介绍](RELEASE_NOTES_v5.4.4.md)
 
 ## 交付内容
 
@@ -27,7 +27,7 @@ Markdown 文档连续编号 01—05。Word 和原文 PDF 使用各自的独立�
 也可克隆仓库到指定的技能目录：
 
 ```bash
-git clone https://github.com/Aniyasama-hub/-Preliminary-reading-workflow-for-papers.git paper-workflow
+git clone https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers.git paper-workflow
 cd paper-workflow
 python -m pip install -r requirements.txt
 ```
@@ -82,7 +82,7 @@ python scripts/validate_archive.py <论文目录>
 python scripts/collect_deliverables.py <论文目录> --output <交付目录>
 ```
 
-自动测试检查转换与命名、证据与来源、参考库快照、Word 内容分配及交付完整性。正式论文仍需执行内容审计和逐页 Word 审阅。问题和建议请提交至本仓库的 [Issues](https://github.com/Aniyasama-hub/-Preliminary-reading-workflow-for-papers/issues)。
+自动测试检查转换与命名、证据与来源、参考库快照、Word 内容分配及交付完整性。正式论文仍需执行内容审计和逐页 Word 审阅。问题和建议请提交至本仓库的 [Issues](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/issues)。
 
 许可证：[MIT](LICENSE)。
 
