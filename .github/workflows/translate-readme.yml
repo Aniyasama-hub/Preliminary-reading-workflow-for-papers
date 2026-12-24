@@ -1,0 +1,114 @@
+name: Translate README
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/workflows/translate-readme.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-translations
+  cancel-in-progress: true
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Markdown Translator
+        run: |
+          git clone https://github.com/rockbenben/md-translator.git "$RUNNER_TEMP/md-translator"
+          cd "$RUNNER_TEMP/md-translator"
+          git checkout f6b21fa4033a7b4a00feafb3f4a922235afa6600
+          corepack yarn install --frozen-lockfile --ignore-scripts --non-interactive
+      - name: Prepare Chinese source
+        run: |
+          mkdir -p "$RUNNER_TEMP/readme-source"
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          text = Path("README.md").read_text(encoding="utf-8")
+          text = re.sub(r"(?s)<!-- readme-languages -->.*?<!-- /readme-languages -->\n*", "", text)
+          text = re.sub(r"(?m)^\[English\]\(README\.en\.md\)\n+", "", text)
+          Path(os.environ["RUNNER_TEMP"], "readme-source", "README.md").write_text(text, encoding="utf-8")
+          PY
+      - name: Translate README
+        run: |
+          cd "$RUNNER_TEMP/md-translator"
+          source="$RUNNER_TEMP/readme-source/README.md"
+          output="$RUNNER_TEMP/readme-translations"
+          mkdir -p "$output"
+          targets=(-t zh-hant -t ja -t ko -t de -t fr -t es -t ru -t pt-br)
+          if ! corepack yarn cli -i "$source" -f zh "${targets[@]}" -o "$output"; then
+            corepack yarn cli -i "$source" -f zh "${targets[@]}" -m edgeFreeAPI -o "$output"
+          fi
+      - name: Verify and add language navigation
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          source = (root / "readme-source" / "README.md").read_text(encoding="utf-8")
+          languages = {
+              "README.md": "简体中文",
+              "README.en.md": "English",
+              "README.zh-hant.md": "繁體中文",
+              "README.ja.md": "日本語",
+              "README.ko.md": "한국어",
+              "README.de.md": "Deutsch",
+              "README.fr.md": "Français",
+              "README.es.md": "Español",
+              "README.ru.md": "Русский",
+              "README.pt-br.md": "Português",
+          }
+
+          def content_without_nav(text):
+              text = re.sub(r"(?s)<!-- readme-languages -->.*?<!-- /readme-languages -->\n*", "", text)
+              return re.sub(r"(?m)^\[(English|中文)\]\(README(?:\.en)?\.md\)\n+", "", text)
+
+          def with_nav(text, filename):
+              text = content_without_nav(text)
+              lines = text.splitlines()
+              lines[0] = "# Paper Workflow"
+              row = " · ".join(label if key == filename else f"[{label}]({key})" for key, label in languages.items())
+              return lines[0] + "\n\n<!-- readme-languages -->\n" + row + "\n<!-- /readme-languages -->\n\n" + "\n".join(lines[1:]).lstrip("\n") + "\n"
+
+          def fences(text):
+              return re.findall(r"(?ms)^\s*```[^\n]*\n.*?^```\s*$", text)
+
+          def links(text):
+              return sorted(re.findall(r"\]\(([^)\n]+)\)", text))
+
+          for filename in list(languages)[2:]:
+              translated = (root / "readme-translations" / filename).read_text(encoding="utf-8")
+              if not translated.strip() or translated.strip() == source.strip():
+                  raise ValueError(f"Missing translation: {filename}")
+              if fences(translated) != fences(source) or links(translated) != links(source):
+                  raise ValueError(f"Code block or link changes detected: {filename}")
+              Path(filename).write_text(with_nav(translated, filename), encoding="utf-8")
+
+          for filename in ("README.md", "README.en.md"):
+              path = Path(filename)
+              path.write_text(with_nav(path.read_text(encoding="utf-8"), filename), encoding="utf-8")
+          PY
+      - name: Publish updated translations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md README.en.md README.zh-hant.md README.ja.md README.ko.md README.de.md README.fr.md README.es.md README.ru.md README.pt-br.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "docs: synchronize multilingual README"
+          git push origin HEAD:main
