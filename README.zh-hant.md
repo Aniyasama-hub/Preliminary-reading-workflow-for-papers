@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · 繁體中文 · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
 <!-- /readme-languages -->
 
-將單一本地論文整理為具有證據定位的精讀檔案、固定版式的Word 文獻導讀，以及規範命名的主文與附錄PDF。目前版本為**v5.4.4**。
+將本機保存的一篇學術論文整理為帶有證據定位的精讀檔案、固定版式的Word 文獻導讀，以及規範命名的主文與附錄PDF。目前版本為**v5.4.4**。
 
 [下載完整Skill](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [新版介紹](RELEASE_NOTES_v5.4.4.md)
 

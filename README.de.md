@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · Deutsch · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
 <!-- /readme-languages -->
 
-Organisieren Sie einzelne Lokalzeitungen in detaillierten Lesearchiven mit evidenzbasierten Fundorten, formatierten Word-Dokumentzusammenfassungen und PDFs mit standardisierten Namenskonventionen für Haupttext und Anhänge. Die aktuelle Version ist **v5.4.4**.
+Organisieren Sie gespeicherte wissenschaftliche Arbeiten in einem detaillierten Lesearchiv mit Quellenangaben, einem Word-Dokument mit festem Format und einer PDF-Datei mit standardisierter Benennung für Haupttext und Anhänge. Die aktuelle Version ist **v5.4.4**.
 
 [Laden Sie die vollständige Fertigkeit herunter](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [Einführung der neuen Version](RELEASE_NOTES_v5.4.4.md)
 

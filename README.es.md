@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español · [Русский](README.ru.md) · [Português](README.pt-br.md)
 <!-- /readme-languages -->
 
-Organice los periódicos locales individuales en archivos de lectura detallados con ubicaciones basadas en evidencia, resúmenes formateados en documentos Word y archivos PDF con convenciones de nomenclatura estandarizadas para el texto principal y los apéndices. La versión actual es **v5.4.4**.
+Organice un documento académico guardado en un archivo de lectura detallado con la ubicación de las fuentes, una guía en formato Word y un PDF con nomenclatura estandarizada para el texto principal y los apéndices. La versión actual es la **v5.4.4**.
 
 [Descarga la habilidad completa](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [Introducción de la nueva versión](RELEASE_NOTES_v5.4.4.md)
 

@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · Português
 <!-- /readme-languages -->
 
-Organize jornais locais individuais em arquivos de leitura detalhados com localizações baseadas em evidências, resumos formatados em documentos do Word e PDFs com convenções de nomenclatura padronizadas para o texto principal e apêndices. A versão atual é **v5.4.4**.
+Organize um artigo acadêmico salvo em um arquivo de leitura detalhado com localização de evidências, um guia em formato Word com nomeação padronizada para o texto principal e apêndices. A versão atual é **v5.4.4**.
 
 [Baixe a Skill completa](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [Introdução à nova versão](RELEASE_NOTES_v5.4.4.md)
 

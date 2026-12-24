@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-hant.md) · 日本語 · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
 <!-- /readme-languages -->
 
-個々の地方紙を、エビデンスに基づいた場所情報、書式設定されたWord文書の要約、本文と付録に標準化された命名規則を用いたPDFファイルなどを含む詳細な閲覧アーカイブに整理します。現在のバージョンは**v5.4.4**です。
+保存した学術論文を、証拠箇所を示す詳細な閲覧アーカイブ、固定フォーマットのWord文書ガイド、本文と付録に標準化された命名規則を用いたPDFファイルとして整理します。現在のバージョンは**v5.4.4**です。
 
 [スキルの全文をダウンロード](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) ・ [新バージョンのご紹介](RELEASE_NOTES_v5.4.4.md)
 

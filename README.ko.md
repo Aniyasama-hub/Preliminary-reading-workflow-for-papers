@@ -4,7 +4,7 @@
 [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-hant.md) · [日本語](README.ja.md) · 한국어 · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Русский](README.ru.md) · [Português](README.pt-br.md)
 <!-- /readme-languages -->
 
-개별 지역 신문을 상세한 읽기 자료 보관소로 정리하세요. 자료에는 근거 기반 위치 정보, 서식이 지정된 Word 문서 요약, 그리고 본문과 부록에 표준화된 명명 규칙을 적용한 PDF 파일이 포함됩니다. 현재 버전은 **v5.4.4**입니다.
+저장된 학술 논문을 증거 위치 정보가 포함된 상세한 읽기 아카이브, 고정 형식의 Word 문서 가이드, 그리고 본문과 부록에 표준화된 이름 지정 방식을 적용한 PDF 파일로 정리합니다. 현재 버전은 **v5.4.4**입니다.
 
 [전체 스킬을 다운로드하세요](https://github.com/Aniyasama-hub/Preliminary-reading-workflow-for-papers/raw/main/dist/paper-workflow-v5.4.4.zip) · [새 버전 소개](RELEASE_NOTES_v5.4.4.md)
 
@@ -18,7 +18,7 @@
 | `04.术语表.md` 용어, 번역, 문맥 및 증거 위치 |
 | `05.文献轮讲归档.md` | 학술 그룹 회의에 적합한 연속 텍스트 |
 | `YYYYMMDD-文献导读-自定义名称.docx` | 05가지 서식 지정을 통해 생성된 Word 문서에 대한 가이드 |
-본문 및 모든 부록은 표준화된 명명 규칙을 준수하는 PDF 형식으로 제공됩니다. 보고서와 동일한 배송 디렉토리에 배치되어 원본 콘텐츠 및 출처 관계를 유지합니다.
+본문과 모든 부록은 표준화된 명명 규칙을 준수하는 PDF 형식으로 제공됩니다. 보고서와 동일한 배포 디렉토리에 배치되어 원본 콘텐츠 및 출처 관계를 유지합니다.
 
 마크다운 문서는 01부터 05까지 순차적으로 번호가 매겨집니다. Word 파일과 원본 PDF 파일은 각각 독립적인 명명 규칙을 사용합니다. 본문 PDF 파일은 부록 없이 제공되며, 마크다운 본문은 원본 서식을 유지합니다. 참고문헌 개요는 로컬 작업 디렉터리에서 업데이트되며, 사실 정보, 출처, 페이지 번호 및 감사 로그는 [위치 정보 누락]에 저장됩니다. `.paper-workflow/`.
 
@@ -34,7 +34,7 @@ cd paper-workflow
 python -m pip install -r requirements.txt
 ```
 
-Python 3.11 이상 버전을 사용하세요. (수정) `vault-config.yaml`로컬 출력 디렉터리로 이동하십시오. `word_export.custom_name`설정에서 일반적인 상대 경로는 설정 파일을 기준으로 합니다.`reference_root` 스킬 목록과 비교했을 때.
+Python 3.11 이상 버전을 사용하세요. (수정) `vault-config.yaml`로컬 출력 디렉터리로 이동하세요. `word_export.custom_name`설정에서 일반적인 상대 경로는 설정 파일을 기준으로 합니다.`reference_root` 스킬 카탈로그와 비교했을 때.
 
 ```yaml
 vault_root: "../paper-workflow-debug"
@@ -44,7 +44,7 @@ word_export:
   timezone: "Asia/Shanghai"
 ```
 
-Word 문서 가이드 생성에는 내장 템플릿이 사용됩니다. PDF 이외의 부록을 변환하려면 로컬 도구가 필요합니다. Windows Office 파일의 경우 해당 Word, Excel 또는 PowerPoint를 사용하고, 다른 시스템에서는 LibreOffice를 사용합니다. Word 페이지 검토에는 사용 가능한 Office 또는 LibreOffice 렌더링 환경이 필요합니다. PDF, Word 및 기타 파일은 MinerU의 정확한 구문 분석 인터페이스를 사용해야 합니다. 구문 분석에 실패할 경우, 다중 모달 인식 모델로 다운그레이드하기 전에 명시적인 사용자 승인이 필요합니다. 처음 사용하는 사용자는 브라우저를 통해 로그인해야 합니다. [마이너U](https://mineru.net/) 그리고 안에 [토큰 관리](https://mineru.net/apiManage/token) 단기 토큰(90일, 실제 유효기간은 공식 웹사이트 참조)을 생성하세요. 로컬 대화형 터미널에서 해당 토큰을 실행하세요. `python scripts/mineru_api.py configure` 입력 키를 숨길 수도 있고, 또는 AI가 처리할 토큰을 제공할 수도 있습니다. `configure --stdin` 또는 비밀 환경 변수 `MINERU_API_KEY` 맞잡다 `configure --from-env` 자격 증명을 온라인에서 확인하고 안전하게 저장합니다. 자격 증명은 환경 변수나 스킬 외부의 보안 저장소에서만 숨겨진 입력을 사용하여 읽어옵니다. 매 실행 시마다 이 작업을 수행합니다. `python scripts/mineru_api.py check`결과는 대화 상자에만 표시됩니다. 승인 후 실행하십시오. `python scripts/mineru_api.py extract <文件> --output <输出目录>`작동 및 오류 처리에 대해서는 [링크/참고 자료]를 참조하십시오. [신임장](references/mineru-auth.md).
+Word 문서 가이드 생성에는 내장 템플릿이 사용됩니다. PDF 이외의 부록을 변환하려면 로컬 도구가 필요합니다. Windows Office 파일의 경우 해당 Word, Excel 또는 PowerPoint를 사용하고, 다른 시스템에서는 LibreOffice를 사용합니다. Word 페이지 검토에는 사용 가능한 Office 또는 LibreOffice 렌더링 환경이 필요합니다. PDF, Word 및 기타 파일은 MinerU의 정확한 구문 분석 인터페이스를 사용해야 합니다. 구문 분석에 실패할 경우, 다중 모달 인식 모델로 다운그레이드하기 전에 명시적인 사용자 승인이 필요합니다. 처음 사용하는 사용자는 브라우저를 통해 로그인해야 합니다. [마이너U](https://mineru.net/) 그리고 안에 [토큰 관리](https://mineru.net/apiManage/token) 단기 토큰(90일, 실제 유효기간은 공식 웹사이트 참조)을 생성하세요. 로컬 대화형 터미널에서 해당 토큰을 실행하세요. `python scripts/mineru_api.py configure` 입력 키를 숨길 수도 있고, 또는 AI가 처리할 토큰을 제공할 수도 있습니다. `configure --stdin` 또는 비밀 환경 변수 `MINERU_API_KEY` 맞잡다 `configure --from-env` 자격 증명을 온라인에서 확인하고 안전하게 저장합니다. 자격 증명은 환경 변수나 스킬 외부의 보안 저장소에서만 숨겨진 입력을 사용하여 읽어옵니다. 매 실행 시마다 실행합니다. `python scripts/mineru_api.py check`결과는 대화 상자에만 표시됩니다. 승인 후 실행하십시오. `python scripts/mineru_api.py extract <文件> --output <输出目录>`작동 및 오류 처리에 대해서는 [링크/참고 자료]를 참조하십시오. [신임장](references/mineru-auth.md).
 
 ## 사용
 
@@ -69,9 +69,9 @@ Word 문서 가이드 생성에는 내장 템플릿이 사용됩니다. PDF 이�
 
 ## 템플릿 및 참조 데이터베이스
 
-콘텐츠 작성 규칙은 기본적으로 포함되어 있습니다. [글쓰기 표준.md](references/writing-standard.md)~에 의존하다 `anti-defensive-writing` 이 도구는 문서 구성 규칙을 추출하는 데 적합하며 별도의 설치가 필요하지 않습니다. 관점을 직접적으로 제시하고, 해당 증거의 한계를 유지하며, 중복되는 설명을 제거합니다. 01은 원문을 그대로 유지하고, 02~05는 사용 목적에 따라 Word에서 실행합니다.
+콘텐츠 작성 규칙은 기본적으로 포함되어 있습니다. [글쓰기 표준.md](references/writing-standard.md)~에 의존하다 `anti-defensive-writing` 이 도구는 문서 구성 규칙을 추출하는 데 적합하며 별도의 설치가 필요하지 않습니다. 관점을 직접적으로 제시하고, 해당 증거의 한계를 유지하며, 불필요한 설명을 제거합니다. 01은 원문을 그대로 유지하고, 02~05는 사용 목적에 따라 Word에서 실행합니다.
 
-`references/fixed/` Word 템플릿, 스타일 매개변수 및 콘텐츠 할당 사양을 저장하면 스크립트가 자동으로 바이너리 템플릿을 불러옵니다. 이 템플릿은 A4 크기, 중국어 SimSun 글꼴 및 영어 Times New Roman 글꼴을 사용하며, 본문 텍스트는 12pt 크기에 1.5줄 간격으로 설정되어 있고, 6개의 주요 섹션을 유지하며 각 섹션 내에 완전한 단락을 사용합니다.
+`references/fixed/` Word 템플릿, 스타일 매개변수 및 콘텐츠 할당 사양을 저장하면 스크립트가 자동으로 바이너리 템플릿을 불러옵니다. 이 템플릿은 A4 크기, 중국어 SimSun 글꼴 및 영어 Times New Roman 글꼴을 사용하며, 본문 텍스트는 12pt 크기에 1.5줄 간격으로 설정되어 있고, 6개의 주요 섹션으로 구성되어 있으며, 각 섹션 내에는 완전한 단락이 포함되어 있습니다.
 
 `references/database/` 사용 중에 축적된 Markdown 및 증거 스냅샷 5개를 저장합니다. 필요에 따라 검색할 수 있으며, 기본적으로 하나의 샘플이 표시됩니다. 새 파일은 감사 승인 후 자동으로 저장되며, DOI 또는 제목으로 중복을 제거하고 수정 내역을 유지합니다. 공개 버전은 빈 저장소로 시작하며, 개인 논문, 분석 파일 및 로컬 컴퓨터 구성은 릴리스 패키지에 포함되지 않습니다.
 
